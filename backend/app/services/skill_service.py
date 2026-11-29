@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.exceptions import SkillNotFound, SkillAlreadyExists
 from app.models.skill import Skill
-from app.schemas.skill import SkillCreate, SkillUpdate
+from backend.app.schemas.skill_schema import SkillCreate, SkillUpdate
 from app.models.quest import quest_skill
 
 

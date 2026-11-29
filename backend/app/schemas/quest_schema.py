@@ -1,0 +1,95 @@
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from datetime import datetime
+from typing import Any
+from app.schemas.skill_schema import SkillRead
+
+class StepCreate(BaseModel):
+    description: str = Field(..., min_length=1)
+
+
+class StepRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    position: int
+    description: str
+
+def _ensure_unique_ids(skill_ids: list[int] | None) -> list[int] | None:
+    if skill_ids is not None and len(skill_ids) != len(set(skill_ids)):
+        raise ValueError("skill_ids must not contain duplicate IDs")
+    return skill_ids
+
+
+class QuestCreate(BaseModel):
+    title: str = Field(..., min_length=1, max_length=150)
+    topic: str = Field(..., min_length=1, max_length=100)
+    rank: str = Field(..., min_length=1, max_length=50)
+    description: str | None = None
+    code_snippet: str | None = None
+    xp_reward: int = Field(..., gt=0)
+    is_public: bool = False
+    skill_ids: list[int] = Field(..., min_length=1)
+    steps: list[StepCreate] = Field(default_factory=list)
+
+    @field_validator("skill_ids")
+    @classmethod
+    def validate_unique_skill_ids(cls, v: list[int]) -> list[int]:
+        return _ensure_unique_ids(v)
+
+
+class QuestUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=150)
+    topic: str | None = Field(default=None, min_length=1, max_length=100)
+    rank: str | None = Field(default=None, min_length=1, max_length=50)
+    description: str | None = None
+    code_snippet: str | None = None
+    xp_reward: int | None = Field(default=None, gt=0)
+    is_public: bool | None = None
+    status: str | None = None
+    skill_ids: list[int] | None = Field(default=None, min_length=1)
+    steps: list[StepCreate] | None = None
+
+    @field_validator("skill_ids")
+    @classmethod
+    def validate_unique_skill_ids(cls, v: list[int] | None) -> list[int] | None:
+        return _ensure_unique_ids(v)
+
+
+class QuestRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    topic: str
+    rank: str
+    description: str | None = None
+    code_snippet: str | None = None
+    xp_reward: int
+    is_public: bool
+    status: str
+    created_at: datetime
+    updated_at: datetime | None = None
+    skills: list[SkillRead]
+    steps: list[StepRead]
+
+    @field_validator("steps")
+    @classmethod
+    def sort_steps_by_position(cls, v: list[StepRead]) -> list[StepRead]:
+        return sorted(v, key=lambda step: step.position)
+
+
+class QuestSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    topic: str
+    rank: str
+    status: str
+    xp_reward: int
+    skills: list[str]
+
+    @field_validator("skills", mode="before")
+    @classmethod
+    def extract_skill_names(cls, v: list[Any]) -> list[str]:
+        return [item.name if hasattr(item, "name") else str(item) for item in v]

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.schemas.skill import SkillRead, SkillCreate, SkillUpdate
+from backend.app.schemas.skill_schema import SkillRead, SkillCreate, SkillUpdate
 
 from app.services.skill_service import list_skills, get_skill, create_skill, update_skill, delete_skill
 
