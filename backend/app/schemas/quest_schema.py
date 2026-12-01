@@ -21,8 +21,8 @@ def _ensure_unique_ids(skill_ids: list[int] | None) -> list[int] | None:
 
 
 class QuestCreate(BaseModel):
-    title: str = Field(..., min_length=1, max_length=150)
-    topic: str = Field(..., min_length=1, max_length=100)
+    title: str = Field(..., min_length=1, max_length=250)
+    topic: str = Field(..., min_length=1, max_length=200)
     rank: str = Field(..., min_length=1, max_length=50)
     description: str | None = None
     code_snippet: str | None = None
