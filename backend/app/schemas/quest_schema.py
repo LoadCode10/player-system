@@ -10,11 +10,11 @@ class StepCreate(BaseModel):
 class StepRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
+    id_step: str   
     position: int
     description: str
 
-def _ensure_unique_ids(skill_ids: list[int] | None) -> list[int] | None:
+def _ensure_unique_ids(skill_ids: list[str] | None) -> list[str] | None:
     if skill_ids is not None and len(skill_ids) != len(set(skill_ids)):
         raise ValueError("skill_ids must not contain duplicate IDs")
     return skill_ids
@@ -24,16 +24,16 @@ class QuestCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=250)
     topic: str = Field(..., min_length=1, max_length=200)
     rank: str = Field(..., min_length=1, max_length=50)
-    description: str | None = None
+    problem: str = Field(..., min_length=1)
     code_snippet: str | None = None
     xp_reward: int = Field(..., gt=0)
     is_public: bool = False
-    skill_ids: list[int] = Field(..., min_length=1)
+    skill_ids: list[str] = Field(..., min_length=1)
     steps: list[StepCreate] = Field(default_factory=list)
 
     @field_validator("skill_ids")
     @classmethod
-    def validate_unique_skill_ids(cls, v: list[int]) -> list[int]:
+    def validate_unique_skill_ids(cls, v: list[str]) -> list[str]:
         return _ensure_unique_ids(v)
 
 
@@ -41,28 +41,28 @@ class QuestUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=150)
     topic: str | None = Field(default=None, min_length=1, max_length=100)
     rank: str | None = Field(default=None, min_length=1, max_length=50)
-    description: str | None = None
+    problem: str | None = None
     code_snippet: str | None = None
     xp_reward: int | None = Field(default=None, gt=0)
     is_public: bool | None = None
     status: str | None = None
-    skill_ids: list[int] | None = Field(default=None, min_length=1)
+    skill_ids: list[str] | None = Field(default=None, min_length=1)
     steps: list[StepCreate] | None = None
 
     @field_validator("skill_ids")
     @classmethod
-    def validate_unique_skill_ids(cls, v: list[int] | None) -> list[int] | None:
+    def validate_unique_skill_ids(cls, v: list[str] | None) -> list[str] | None:
         return _ensure_unique_ids(v)
 
 
 class QuestRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
+    id_quest: str
     title: str
     topic: str
     rank: str
-    description: str | None = None
+    problem: str | None = None
     code_snippet: str | None = None
     xp_reward: int
     is_public: bool
@@ -81,7 +81,7 @@ class QuestRead(BaseModel):
 class QuestSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
+    id_quest: str
     title: str
     topic: str
     rank: str

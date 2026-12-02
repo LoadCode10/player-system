@@ -66,5 +66,6 @@ class QuestStep(Base):
     )
     position: Mapped[int] = mapped_column(Integer, nullable=False)
     is_done: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=false())
+    description: Mapped[int] = mapped_column(Text,nullable=False)
 
     quest: Mapped["Quest"] = relationship(back_populates="steps")
