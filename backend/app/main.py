@@ -1,9 +1,10 @@
 from fastapi import FastAPI,Request, Depends, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.exceptions import SkillNotFound, SkillAlreadyExists, InvalidSkillReferenceError, QuestNotFoundError
+from app.core.exception_handlers import register_exception_handlers
 
 from app.models.quest import Quest, QuestStep, quest_skill
 from app.schemas.quest_schema import QuestCreate,QuestRead,QuestSummary, QuestUpdate
@@ -16,37 +17,37 @@ from app.models.enums import QuestStatus, Rank
 app = FastAPI(title="The System API")
 
 
-@app.exception_handler(SkillNotFound)
-async def skill_not_found_handler(
-    request: Request,
-    exc: SkillNotFound
-):
-    return JSONResponse(
-        status_code=404,
-        content={"detail": exc.message}
-    )
-
-@app.exception_handler(SkillAlreadyExists)
-async def skill_already_exist_handler(
-    request: Request,
-    exc: SkillAlreadyExists
-):
-    return JSONResponse(
-        status_code=409,
-        content={"detail": exc.message}
-    )
-
-@app.exception_handler(InvalidSkillReferenceError)
-async def unknown_skill_ids(
-    request: Request,
-    exc: InvalidSkillReferenceError
-):
-    return JSONResponse(
-        status_code=409,
-        content={"detail":exc.message}
-    )
+register_exception_handlers(app)
 
 app.include_router(skills.router)
+
+@app.get("/quests/{quest_id}", response_model=QuestRead, status_code=status.HTTP_200_OK)
+def get_quest(
+    quest_id : str,
+    db:Session = Depends(get_db)
+):
+    founded_quest = db.query(Quest).filter_by(
+        id_quest = quest_id
+    ).first()
+
+    if founded_quest is None:
+        raise QuestNotFoundError(id_quest=quest_id)
+    return founded_quest
+
+
+@app.get("/quests", response_model=list[QuestSummary], status_code=status.HTTP_200_OK)
+def list_quests(
+    db: Session = Depends(get_db)
+):
+    quests = db.scalars(
+        select(Quest)
+        .options(selectinload(Quest.skills))
+        .order_by(Quest.created_at.desc())
+    ).all()
+
+    return quests
+    
+
 
     
 @app.post("/quests", response_model=QuestRead, status_code=status.HTTP_201_CREATED)
@@ -54,6 +55,7 @@ def create_quest(
     quest_data : QuestCreate,
     db: Session = Depends(get_db)
 ):
+
     skills = list(
         db.scalars(
             select(Skill)
@@ -87,3 +89,5 @@ def create_quest(
     db.refresh(quest)
 
     return quest
+
+

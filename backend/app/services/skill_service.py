@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.core.exceptions import SkillNotFound, SkillAlreadyExists
+from app.core.exceptions import SkillNotFound, SkillAlreadyExists, SkillInUse
 from app.models.skill import Skill
 from app.schemas.skill_schema import SkillCreate, SkillUpdate
 from app.models.quest import quest_skill
@@ -106,10 +106,11 @@ def delete_skill(
     )
 
     if quest_count:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"Skill is used by {quest_count} quest(s) and cannot be deleted.",
-        )
+        raise SkillInUse(skill_id=skill_id, quest_count=quest_count)
+        # raise HTTPException(
+        #     status_code=status.HTTP_409_CONFLICT,
+        #     detail=f"Skill is used by {quest_count} quest(s) and cannot be deleted.",
+        # )
     db.delete(deleted_skill)
     db.commit()
     
