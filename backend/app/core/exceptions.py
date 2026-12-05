@@ -45,3 +45,9 @@ class InvalidSkillReferenceError(AppError):
     self.missing_ids = missing_ids
     self.message = f"Unknown skill IDs: {sorted(missing_ids)}."
     super().__init__(self.message)
+
+class InvalidStatusTransition(AppError):
+  status_code = 409
+
+  def __init__(self, current: str, target: str):
+    super().__init__(f"Cannot go from '{current}' to '{target}'.")
