@@ -8,13 +8,21 @@ from app.models.quest import Quest, QuestStep, quest_skill
 from app.schemas.quest_schema import QuestCreate,QuestRead,QuestSummary, QuestUpdate
 from app.models.enums import QuestStatus, Rank
 
-from app.core.exceptions import InvalidSkillReferenceError, QuestNotFoundError
+from app.core.exceptions import InvalidSkillReferenceError, QuestNotFoundError, QuestNotEditable
 
 ALLOWED_TRANSITIONS: dict[QuestStatus, set[QuestStatus]] = {
     QuestStatus.AVAILABLE:   {QuestStatus.IN_PROGRESS},
     QuestStatus.IN_PROGRESS: {QuestStatus.CLEARED, QuestStatus.AVAILABLE},
     QuestStatus.CLEARED:     set(),
 }
+
+def load_skills_or_raise(db: Session, skill_ids: list[str]) -> list[Skill]:
+    requested = set(skill_ids)
+    skills = db.scalars(select(Skill).where(Skill.id_skill.in_(requested))).all()
+    missing = requested - {s.id_skill for s in skills}
+    if missing:
+        raise InvalidSkillReferenceError(missing_ids=missing)
+    return list(skills)
 
 def change_status(
   quest: Quest,
@@ -86,7 +94,36 @@ def create_quest(quest_data : QuestCreate, db: Session):
 
   return quest
 
+def update_quest(new_data: QuestUpdate,quest_id:str, db:Session):
+    quest = get_quest(quest_id=quest_id, db=db)
 
+    if quest.status == QuestStatus.CLEARED:
+       raise QuestNotEditable(quest_id)
+
+    data = new_data.model_dump(exclude_unset=True)
+
+    if "skill_ids" in data:
+       quest.skills = load_skills_or_raise(db, data.pop("skill_ids"))
+
+    if "steps" in data:
+       if quest.status != QuestStatus.AVAILABLE:
+          raise QuestNotEditable(quest_id,reason="steps can only be replaced before the quest starts")
+       new_steps = data.pop("steps")
+       quest.steps.clear()
+       db.flush()
+       quest.steps = [
+            QuestStep(position=idx, description=step["description"], is_done=False)
+            for idx, step in enumerate(new_steps, start=1)
+        ]
+
+    for key, value in data.items():
+       setattr(quest, key, value)
+
+    db.commit()
+    db.refresh(quest)
+    return quest
+
+   
 def start_quest(quest_id: str, db: Session):
     quest = get_quest(quest_id=quest_id,db=db)
     change_status(quest, QuestStatus.IN_PROGRESS)

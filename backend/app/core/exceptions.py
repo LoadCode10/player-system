@@ -51,3 +51,9 @@ class InvalidStatusTransition(AppError):
 
   def __init__(self, current: str, target: str):
     super().__init__(f"Cannot go from '{current}' to '{target}'.")
+
+class QuestNotEditable(AppError):
+  status_code = 409
+
+  def __init__(self, id_quest: str, reason: str = "a cleared quest cannot be modified"):
+    super().__init__(f"Quest '{id_quest}' cannot be updated: {reason}.")

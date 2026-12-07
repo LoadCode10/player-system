@@ -13,6 +13,7 @@ class StepRead(BaseModel):
     id_step: str   
     position: int
     description: str
+    is_done: bool
 
 def _ensure_unique_ids(skill_ids: list[str] | None) -> list[str] | None:
     if skill_ids is not None and len(skill_ids) != len(set(skill_ids)):
@@ -52,6 +53,8 @@ class QuestUpdate(BaseModel):
     @field_validator("skill_ids")
     @classmethod
     def validate_unique_skill_ids(cls, v: list[str] | None) -> list[str] | None:
+        if v is None:
+            raise ValueError("skill_ids cannot be null; omit the field to keep the current skills")
         return _ensure_unique_ids(v)
 
 
