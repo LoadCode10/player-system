@@ -8,13 +8,15 @@ from app.models.quest import Quest, QuestStep, quest_skill
 from app.schemas.quest_schema import QuestCreate,QuestRead,QuestSummary, QuestUpdate
 from app.models.enums import QuestStatus, Rank
 
-from app.core.exceptions import InvalidSkillReferenceError, QuestNotFoundError, QuestNotEditable
+from app.core.exceptions import InvalidSkillReferenceError, QuestNotFoundError, QuestNotEditable, QuestNotDeletable
 
 ALLOWED_TRANSITIONS: dict[QuestStatus, set[QuestStatus]] = {
     QuestStatus.AVAILABLE:   {QuestStatus.IN_PROGRESS},
     QuestStatus.IN_PROGRESS: {QuestStatus.CLEARED, QuestStatus.AVAILABLE},
     QuestStatus.CLEARED:     set(),
 }
+
+DELETABLE_STATUSES = {QuestStatus.AVAILABLE, QuestStatus.IN_PROGRESS}
 
 def load_skills_or_raise(db: Session, skill_ids: list[str]) -> list[Skill]:
     requested = set(skill_ids)
@@ -138,3 +140,12 @@ def clear_quest(quest_id: str, db: Session):
     db.refresh(quest)
     return quest
 
+
+def delete_quest(quest_id : str, db:Session):
+   quest = get_quest(quest_id=quest_id , db=db)
+
+   if quest.status not in DELETABLE_STATUSES:
+      raise QuestNotDeletable(quest_id, quest.status.value)
+
+   db.delete(quest)
+   db.commit()

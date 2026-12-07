@@ -57,3 +57,11 @@ class QuestNotEditable(AppError):
 
   def __init__(self, id_quest: str, reason: str = "a cleared quest cannot be modified"):
     super().__init__(f"Quest '{id_quest}' cannot be updated: {reason}.")
+
+class QuestNotDeletable(AppError):
+  status_code = 409
+
+  def __init__(self, id_quest: str, status: str):
+    super().__init__(
+      f"Quest '{id_quest}' cannot be deleted because its status is '{status}'."
+    )
