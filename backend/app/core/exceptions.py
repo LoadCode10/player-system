@@ -65,3 +65,15 @@ class QuestNotDeletable(AppError):
     super().__init__(
       f"Quest '{id_quest}' cannot be deleted because its status is '{status}'."
     )
+
+class QuestNotInProgress(AppError):
+  status_code = 409
+
+  def __init__(self, status: str):
+    super().__init__(f"Steps can only be changed while the quest is in progress (current status: '{status}').")
+
+class StepNotFoundError(AppError):
+  status_code = 404
+
+  def __init__(self, id_step: str):
+    super().__init__(f"Step with id '{id_step}' was not found in this quest.")

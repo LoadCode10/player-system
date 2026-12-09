@@ -15,6 +15,9 @@ class StepRead(BaseModel):
     description: str
     is_done: bool
 
+class StepUpdate(BaseModel):
+    is_done: bool
+
 def _ensure_unique_ids(skill_ids: list[str] | None) -> list[str] | None:
     if skill_ids is not None and len(skill_ids) != len(set(skill_ids)):
         raise ValueError("skill_ids must not contain duplicate IDs")

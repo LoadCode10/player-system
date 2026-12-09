@@ -5,10 +5,11 @@ from sqlalchemy.orm import Session, selectinload
 from app.models.skill import Skill
 from app.models.enums import QuestStatus, Rank
 from app.models.quest import Quest, QuestStep, quest_skill
-from app.schemas.quest_schema import QuestCreate,QuestRead,QuestSummary, QuestUpdate
+from app.schemas.quest_schema import QuestCreate,QuestRead,QuestSummary, QuestUpdate, StepUpdate
 from app.models.enums import QuestStatus, Rank
 
-from app.core.exceptions import InvalidSkillReferenceError, QuestNotFoundError, QuestNotEditable, QuestNotDeletable
+from app.core.exceptions import InvalidSkillReferenceError, QuestNotFoundError, QuestNotEditable, QuestNotDeletable, QuestNotInProgress, StepNotFoundError
+
 
 ALLOWED_TRANSITIONS: dict[QuestStatus, set[QuestStatus]] = {
     QuestStatus.AVAILABLE:   {QuestStatus.IN_PROGRESS},
@@ -149,3 +150,23 @@ def delete_quest(quest_id : str, db:Session):
 
    db.delete(quest)
    db.commit()
+
+def toggle_step(quest_id:str, id_step: str, step_data:StepUpdate ,db:Session):
+    quest = get_quest(quest_id=quest_id, db=db)
+
+    if quest.status != QuestStatus.IN_PROGRESS:
+        QuestNotInProgress(quest.status.value)
+
+    step = db.get(QuestStep, id_step)
+    if step is None or step.id_quest != quest_id:
+       StepNotFoundError(id_step)
+
+    step.is_done = step_data.is_done
+    db.commit()
+    db.refresh(step)
+    return step
+
+
+    
+
+    
