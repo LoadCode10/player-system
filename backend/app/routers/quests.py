@@ -5,7 +5,7 @@ from app.db.session import get_db
 
 from app.schemas.quest_schema import QuestCreate,QuestRead,QuestSummary,QuestUpdate, StepRead, StepUpdate
 
-from app.services.quest_service import list_quests, get_quest,create_quest, start_quest, clear_quest, toggle_step
+from app.services.quest_service import list_quests, get_quest,create_quest, update_quest, start_quest, clear_quest, toggle_step
 
 router = APIRouter(tags=["Quests"])
 
@@ -28,6 +28,15 @@ def create_quest_endpoint(
     db: Session= Depends(get_db)
 ):
   return create_quest(quest_data=quest_data, db=db)
+
+
+@router.patch("/quests/{quest_id}", response_model=QuestRead, status_code=status.HTTP_200_OK)
+def update_step_endpoint(
+  new_data : QuestUpdate,
+  quest_id : str,
+  db: Session=Depends(get_db)
+):
+  return update_quest(new_data=new_data, quest_id=quest_id, db=db)
 
 
 @router.post("/quests/{quest_id}/start", response_model=QuestRead, status_code=status.HTTP_200_OK)
