@@ -8,7 +8,7 @@ from app.models.quest import Quest, QuestStep, quest_skill
 from app.schemas.quest_schema import QuestCreate,QuestRead,QuestSummary, QuestUpdate, StepUpdate
 from app.models.enums import QuestStatus, Rank
 
-from app.core.exceptions import InvalidSkillReferenceError, QuestNotFoundError, QuestNotEditable, QuestNotDeletable, QuestNotInProgress, StepNotFoundError
+from app.core.exceptions import InvalidSkillReferenceError,InvalidStatusTransition, QuestNotFoundError, QuestNotEditable, QuestNotDeletable, QuestNotInProgress, StepNotFoundError
 
 
 ALLOWED_TRANSITIONS: dict[QuestStatus, set[QuestStatus]] = {
@@ -32,7 +32,7 @@ def change_status(
   new_status: QuestStatus
 ):
     if new_status not in ALLOWED_TRANSITIONS[quest.status]:
-       raise InvalidSkillReferenceError(quest.status.value, new_status.value)
+       raise InvalidStatusTransition(quest.status.value, new_status.value)
 
     now = datetime.now(timezone.utc)
     if new_status == QuestStatus.IN_PROGRESS:

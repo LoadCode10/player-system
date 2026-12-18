@@ -50,30 +50,34 @@ class InvalidStatusTransition(AppError):
   status_code = 409
 
   def __init__(self, current: str, target: str):
-    super().__init__(f"Cannot go from '{current}' to '{target}'.")
+    self.message = f"Cannot go from '{current}' to '{target}'."
+    super().__init__(self.message)
+
 
 class QuestNotEditable(AppError):
   status_code = 409
 
   def __init__(self, id_quest: str, reason: str = "a cleared quest cannot be modified"):
-    super().__init__(f"Quest '{id_quest}' cannot be updated: {reason}.")
+    self.message=f"Quest '{id_quest}' cannot be updated: {reason}."
+    super().__init__(self.message)
 
 class QuestNotDeletable(AppError):
   status_code = 409
 
   def __init__(self, id_quest: str, status: str):
-    super().__init__(
-      f"Quest '{id_quest}' cannot be deleted because its status is '{status}'."
-    )
+    self.message=f"Quest '{id_quest}' cannot be deleted because its status is '{status}'."
+    super().__init__(self.message)
 
 class QuestNotInProgress(AppError):
   status_code = 409
 
   def __init__(self, status: str):
-    super().__init__(f"Steps can only be changed while the quest is in progress (current status: '{status}').")
+    self.message=f"Steps can only be changed while the quest is in progress (current status: '{status}')."
+    super().__init__(self.message)
 
 class StepNotFoundError(AppError):
   status_code = 404
 
   def __init__(self, id_step: str):
-    super().__init__(f"Step with id '{id_step}' was not found in this quest.")
+    self.message=f"Step with id '{id_step}' was not found in this quest."
+    super().__init__(self.message)

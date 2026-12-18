@@ -31,7 +31,7 @@ def create_quest_endpoint(
 
 
 @router.patch("/quests/{quest_id}", response_model=QuestRead, status_code=status.HTTP_200_OK)
-def update_step_endpoint(
+def update_quest_endpoint(
   new_data : QuestUpdate,
   quest_id : str,
   db: Session=Depends(get_db)
