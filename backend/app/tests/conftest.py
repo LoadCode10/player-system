@@ -23,33 +23,35 @@ def setup_test_database():
     yield
     Base.metadata.drop_all(bind=engine)
 
+def truncate_all_tables():
+    with engine.begin() as conn:
+        for table in reversed(Base.metadata.sorted_tables):
+            conn.execute(text(f'TRUNCATE TABLE "{table.name}" RESTART IDENTITY CASCADE;'))
+
 
 @pytest.fixture()
 def db_session():
-    """Provide a clean database session for each test, wiping rows after each run."""
+    """A session for tests that need to read or write the database directly."""
     session = TestingSessionLocal()
     try:
         yield session
     finally:
         session.close()
-        # Clean all tables between tests so tests never leak state into one another
-        with engine.begin() as conn:
-            for table in reversed(Base.metadata.sorted_tables):
-                conn.execute(text(f'TRUNCATE TABLE "{table.name}" RESTART IDENTITY CASCADE;'))
 
 
 @pytest.fixture()
-def client(db_session):
-    """Provide a FastAPI TestClient with get_db overridden to use the test session."""
+def client():
+    """TestClient where every request gets its own session, like in production."""
     def override_get_db():
+        session = TestingSessionLocal()
         try:
-            yield db_session
+            yield session
         finally:
-            pass
+            session.close()
 
     fastapi_app.dependency_overrides[get_db] = override_get_db
     with TestClient(fastapi_app) as test_client:
         yield test_client
     fastapi_app.dependency_overrides.clear()
+    truncate_all_tables()
 
-    
