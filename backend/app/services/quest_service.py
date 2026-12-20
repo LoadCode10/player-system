@@ -52,14 +52,35 @@ def get_quest(quest_id : str, db:Session):
   return founded_quest
 
 
-def list_quests(db: Session):
-  quests = db.scalars(
-      select(Quest)
-      .options(selectinload(Quest.skills))
-      .order_by(Quest.created_at.desc())
-  ).all()
+# def list_quests(db: Session):
+#   quests = db.scalars(
+#       select(Quest)
+#       .options(selectinload(Quest.skills))
+#       .order_by(Quest.created_at.desc())
+#   ).all()
+#   return quests
 
-  return quests
+def list_quests(
+    db:Session,
+    status: QuestStatus | None = None,
+    rank : Rank | None = None,
+    skill_id: str | None = None,
+    topic: str | None = None
+) -> list[Quest]:
+    stmt = select(Quest).options(selectinload(Quest.skills))
+
+    if status is not None:
+        stmt = stmt.where(Quest.status == status)
+    if rank is not None:
+        stmt = stmt.where(Quest.rank == rank)
+    if skill_id is not None:
+        stmt = stmt.where(Quest.skills.any(Skill.id_skill == skill_id))
+    if topic:
+        stmt = stmt.where(Quest.topic.ilike(f"%{topic}%"))
+
+    stmt = stmt.order_by(Quest.created_at.desc())
+    return list(db.scalars(stmt).all())
+
 
 
 def create_quest(quest_data : QuestCreate, db: Session):

@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 
+from app.models.enums import QuestStatus, Rank
+
 from app.schemas.quest_schema import QuestCreate,QuestRead,QuestSummary,QuestUpdate, StepRead, StepUpdate
 
 from app.services.quest_service import list_quests, get_quest,create_quest, update_quest, start_quest, clear_quest, toggle_step
@@ -17,9 +19,19 @@ def get_quest_byID_endpoint(
   return get_quest(quest_id=quest_id, db=db)
 
 
-@router.get("/quests", response_model=list[QuestSummary], status_code=status.HTTP_200_OK)
-def get_quests_list_endpoint(db: Session=Depends(get_db)):
-  return list_quests(db=db)
+# @router.get("/quests", response_model=list[QuestSummary], status_code=status.HTTP_200_OK)
+# def get_quests_list_endpoint(db: Session=Depends(get_db)):
+#   return list_quests(db=db)
+
+@router.get("/quests",response_model=list[QuestSummary], status_code=status.HTTP_200_OK)
+def list_quests_endpoint(
+    status: QuestStatus | None = None,
+    rank: Rank | None = None,
+    skill_id: str | None = None,
+    topic: str | None = None,
+    db: Session = Depends(get_db),
+):
+  return list_quests(db=db, status=status,  rank=rank, skill_id=skill_id, topic=topic)
 
 
 @router.post("/quests", response_model=QuestRead, status_code=status.HTTP_201_CREATED)
