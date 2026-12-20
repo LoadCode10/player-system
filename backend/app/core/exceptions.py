@@ -26,9 +26,8 @@ class SkillInUse(AppError):
     def __init__(self, skill_id: str, quest_count: int):
         self.skill_id = skill_id
         self.quest_count = quest_count
-        super().__init__(
-            f"Skill with id '{skill_id}' is used by {quest_count} quest(s) and cannot be deleted."
-        )
+        self.message = f"Skill with id '{skill_id}' is used by {quest_count} quest(s) and cannot be deleted."
+        super().__init__(self.message)
 
 class QuestNotFoundError(AppError):
   status_code = 404

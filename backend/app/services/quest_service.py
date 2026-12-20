@@ -176,11 +176,11 @@ def toggle_step(quest_id:str, id_step: str, step_data:StepUpdate ,db:Session):
     quest = get_quest(quest_id=quest_id, db=db)
 
     if quest.status != QuestStatus.IN_PROGRESS:
-        QuestNotInProgress(quest.status.value)
+        raise QuestNotInProgress(quest.status.value)
 
     step = db.get(QuestStep, id_step)
     if step is None or step.id_quest != quest_id:
-       StepNotFoundError(id_step)
+       raise StepNotFoundError(id_step)
 
     step.is_done = step_data.is_done
     db.commit()

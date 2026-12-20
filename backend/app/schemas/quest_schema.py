@@ -3,6 +3,8 @@ from datetime import datetime
 from typing import Any
 from app.schemas.skill_schema import SkillRead
 
+from app.models.enums import Rank, QuestStatus
+
 class StepCreate(BaseModel):
     description: str = Field(..., min_length=1)
 
@@ -27,7 +29,7 @@ def _ensure_unique_ids(skill_ids: list[str] | None) -> list[str] | None:
 class QuestCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=250)
     topic: str = Field(..., min_length=1, max_length=200)
-    rank: str = Field(..., min_length=1, max_length=50)
+    rank: Rank
     problem: str = Field(..., min_length=1)
     code_snippet: str | None = None
     xp_reward: int = Field(..., gt=0)
@@ -42,14 +44,15 @@ class QuestCreate(BaseModel):
 
 
 class QuestUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     title: str | None = Field(default=None, min_length=1, max_length=150)
     topic: str | None = Field(default=None, min_length=1, max_length=100)
-    rank: str | None = Field(default=None, min_length=1, max_length=50)
+    rank: Rank | None = None
     problem: str | None = None
     code_snippet: str | None = None
     xp_reward: int | None = Field(default=None, gt=0)
     is_public: bool | None = None
-    status: str | None = None
     skill_ids: list[str] | None = Field(default=None, min_length=1)
     steps: list[StepCreate] | None = None
 
@@ -74,6 +77,8 @@ class QuestRead(BaseModel):
     is_public: bool
     status: str
     created_at: datetime
+    started_at: datetime | None = None
+    cleared_at: datetime | None = None
     updated_at: datetime | None = None
     skills: list[SkillRead]
     steps: list[StepRead]

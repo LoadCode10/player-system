@@ -7,7 +7,7 @@ from app.models.enums import QuestStatus, Rank
 
 from app.schemas.quest_schema import QuestCreate,QuestRead,QuestSummary,QuestUpdate, StepRead, StepUpdate
 
-from app.services.quest_service import list_quests, get_quest,create_quest, update_quest, start_quest, clear_quest, toggle_step
+from app.services.quest_service import list_quests, get_quest,create_quest, update_quest, start_quest, clear_quest, toggle_step, delete_quest
 
 router = APIRouter(tags=["Quests"])
 
@@ -66,7 +66,7 @@ def clear_quest_endpoint(
 ):
   return clear_quest(quest_id=quest_id, db=db)
 
-@router.patch("/quests/{id_quest}/steps/{id_step}", response_model=StepRead, status_code=status.HTTP_200_OK)
+@router.patch("/quests/{quest_id}/steps/{id_step}", response_model=StepRead, status_code=status.HTTP_200_OK)
 def toggle_step_endpoint(
   quest_id:str,
   id_step:str,
@@ -74,3 +74,8 @@ def toggle_step_endpoint(
   db:Session = Depends(get_db)
 ):
   return toggle_step(quest_id=quest_id, id_step=id_step, step_data=step_data, db=db)
+
+
+@router.delete("/quests/{quest_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_quest_endpoint(quest_id: str, db: Session = Depends(get_db)):
+    delete_quest(quest_id=quest_id, db=db)
